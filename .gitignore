@@ -1,0 +1,15 @@
+# OS / エディタ
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+
+# 秘密情報
+.env*
+.dev.vars*
+*.pem
+
+# 作業用(公開しない)
+local/
+CLAUDE.local.md
+.claude/settings.local.json
