@@ -33,7 +33,9 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-behavior: smooth;  /* 「ページの先頭へ」でなめらかに戻る */
+  /* scroll-behavior: smooth はページ全体には付けない。
+     付けると、再読み込みでブラウザが前の位置に戻すときもなめらかに動き、
+     勝手にスクロールしているように見えるため。なめらかに戻すのは js/main.js のボタンだけ */
 }
 
 body {
@@ -76,6 +78,11 @@ img {
   background: var(--blue);
   color: var(--gray);
   text-align: center;
+}
+
+/* 「ページの先頭へ」で操作の位置を移すための focus。押せる場所ではないので枠は出さない */
+.hero:focus {
+  outline: none;
 }
 
 /* ハーフウェーライン:写真の中心の高さを横切る細い線 */
@@ -474,8 +481,8 @@ main {
 }
 
 /* =========================================================
-   動きを減らす設定のとき:アニメーション・なめらかなスクロールを止める
-   (数字の数え上げとボールの動きは JS 側でも止めている)
+   動きを減らす設定のとき:アニメーションを止める
+   (数字の数え上げ・ボールの動き・なめらかなスクロールは JS 側でも止めている)
    ========================================================= */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -483,6 +490,5 @@ main {
   *::after {
     animation: none !important;
     transition: none !important;
-    scroll-behavior: auto !important;
   }
 }

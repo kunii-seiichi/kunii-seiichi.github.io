@@ -90,15 +90,22 @@
       toTop.classList.add('is-visible');
     }
 
-    if (reduceMotion) {
-      return;
-    }
+    // 押したら、ページの先頭へなめらかに戻る(動きを減らす設定のときは一気に戻る)。
+    // リンクの既定の動き(#top へ飛ぶ)は止めるので、URL に #top が付かない。
+    toTop.addEventListener('click', (event) => {
+      event.preventDefault();
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
 
-    // 押したときに、ボールを一度だけ蹴り上げる
-    toTop.addEventListener('click', () => {
-      toTop.classList.remove('is-kicked');
-      void toTop.offsetWidth; // 続けて押したときもアニメーションを最初からやり直す
-      toTop.classList.add('is-kicked');
+      // キーボードや読み上げで使っている人のために、操作の位置もページの先頭に移す
+      hero.setAttribute('tabindex', '-1');
+      hero.focus({ preventScroll: true });
+
+      if (!reduceMotion) {
+        // ボールを一度だけ蹴り上げる
+        toTop.classList.remove('is-kicked');
+        void toTop.offsetWidth; // 続けて押したときもアニメーションを最初からやり直す
+        toTop.classList.add('is-kicked');
+      }
     });
     toTop.addEventListener('animationend', () => {
       toTop.classList.remove('is-kicked');
