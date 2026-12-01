@@ -1,19 +1,30 @@
-/* ===== 色(local/planning.md「5. 雰囲気と配色」より。値は変えない) ===== */
+/* =========================================================
+   色・寸法
+   色の値は変えない(README の「色のルール」を参照)
+   ========================================================= */
 :root {
-  --blue: #002366;       /* メイン:ロイヤルブルー */
-  --pink: #E91E83;       /* サブメイン:オリジナルピンク(差し色。本文やリンクの文字には使わない) */
-  --gray: #FAFAFA;       /* ベース:ライトグレー */
-  --text: #333333;       /* 本文:濃いグレー */
+  --blue: #002366;  /* メイン:ロイヤルブルー */
+  --pink: #E91E83;  /* サブメイン:オリジナルピンク(差し色。本文やリンクの文字には使わない) */
+  --gray: #FAFAFA;  /* ベース:ライトグレー */
+  --text: #333333;  /* 本文:濃いグレー */
 
-  /* 補助:ゴールドとシルバー(グラデーションで使う。細い線・縁取りだけに使う)
+  /* 補助:ゴールドとシルバー(グラデーションで、細い線・輪だけに使う)
      ゴールドの基準色 #C09F52 は FC SEIWA のエンブレムの星の色 */
   --gold: linear-gradient(135deg, #A8863C 0%, #E3CB8B 45%, #C09F52 70%, #A8863C 100%);
   --silver: linear-gradient(135deg, #9EA1A6 0%, #E4E6E9 45%, #C4C7CB 70%, #9EA1A6 100%);
 
   --serif: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", serif;
   --sans: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+
+  --content-width: 40rem;  /* 本文とフッターの最大幅 */
+  --side-pad: 1.5rem;      /* 画面の左右の余白 */
+  --hero-pad-top: 3rem;    /* ヘッダーの上の余白 */
+  --photo-size: 10rem;     /* プロフィール写真の直径 */
 }
 
+/* =========================================================
+   基本
+   ========================================================= */
 *,
 *::before,
 *::after {
@@ -22,6 +33,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;  /* 「ページの先頭へ」でなめらかに戻る */
 }
 
 body {
@@ -38,27 +50,85 @@ img {
   height: auto;
 }
 
-/* ===== ヘッダー(ブルーの広い面) ===== */
+/* 画面には出さず、読み上げだけで読ませる文 */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ピンクの差し色(強調したい言葉。例:「Football is Elegant」の「Football」) */
+.accent {
+  color: var(--pink);
+}
+
+/* =========================================================
+   ヘッダー(ブルーの広い面に、ゴールドのピッチのライン)
+   ========================================================= */
 .hero {
+  position: relative;
+  overflow: hidden;
+  padding: var(--hero-pad-top) var(--side-pad) 2.5rem;
   background: var(--blue);
   color: var(--gray);
   text-align: center;
-  padding: 3rem 1.5rem 2.5rem;
+}
+
+/* ハーフウェーライン:写真の中心の高さを横切る細い線 */
+.hero::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--hero-pad-top) + var(--photo-size) / 2 - 1px);
+  height: 2px;
+  background: var(--gold);
+}
+
+/* ヘッダーの下端の線 */
+.hero::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--gold);
 }
 
 .hero-inner {
-  max-width: 40rem;
+  position: relative;  /* ハーフウェーラインより前に出す */
+  max-width: var(--content-width);
   margin: 0 auto;
 }
 
+/* センターサークル:写真のまわりの円。中はブルーで塗ってラインを隠す */
+.profile-wrap {
+  position: relative;
+  width: var(--photo-size);
+  height: var(--photo-size);
+  margin: 0 auto 2.5rem;
+}
+
+.profile-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -1.25rem;
+  background: url("../images/pitch-circle.svg") center / 100% 100% no-repeat;
+}
+
 .profile {
+  position: relative;
   display: block;
-  width: 10rem;
-  height: 10rem;
-  margin: 0 auto 1.5rem;
+  width: 100%;
+  height: 100%;
   padding: 4px;
   border-radius: 50%;
-  background: var(--gold);   /* 写真のまわりにゴールドの輪 */
+  background: var(--gold);  /* 写真のまわりのゴールドの輪 */
   object-fit: cover;
 }
 
@@ -88,32 +158,36 @@ img {
 .motto {
   margin: 1.25rem 0 0;
   font-family: var(--serif);
-  font-size: 1.25rem;
+  font-size: 1.5rem;  /* ピンクの文字を含むので、読みやすさの基準で「大きい文字」になる 24px 以上にする */
   letter-spacing: 0.05em;
 }
 
-/* ピンクの差し色(OGP 画像と同じく「Football」だけ) */
-.accent {
-  color: var(--pink);
-}
-
-/* ヘッダーの下端にゴールドの細い線 */
-.hero-line {
-  height: 4px;
-  background: var(--gold);
-}
-
-/* ===== 本文 ===== */
+/* =========================================================
+   本文
+   ========================================================= */
 main {
-  max-width: 40rem;
+  max-width: var(--content-width);
   margin: 0 auto;
-  padding: 0 1.5rem 4rem;
+  padding: 0 var(--side-pad) 4rem;
 }
 
 .section {
   padding-top: 3rem;
 }
 
+/* 見出し:左にピンクの短い線 */
+.heading {
+  margin: 0 0 1.25rem;
+  padding-left: 0.9rem;
+  border-left: 4px solid var(--pink);
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.4rem;
+  line-height: 1.4;
+  color: var(--blue);
+}
+
+/* ----- 冒頭(歴65年・キャッチコピー・自己紹介) ----- */
 .intro {
   text-align: center;
 }
@@ -140,48 +214,58 @@ main {
   text-align: left;
 }
 
-/* 見出し:左にピンクの短い線(背景はライトグレーなのでブルーとは接しない) */
-.heading {
-  margin: 0 0 1.25rem;
-  padding-left: 0.9rem;
-  border-left: 4px solid var(--pink);
-  font-family: var(--serif);
-  font-weight: 600;
-  font-size: 1.4rem;
-  line-height: 1.4;
-  color: var(--blue);
-}
-
-.subheading {
-  margin: 2rem 0 0.25rem;
-  font-size: 1.05rem;
-  color: var(--blue);
-}
-
-.period {
-  margin: 0;
-  font-size: 0.9rem;
-}
-
-.facts {
-  margin: 0.5rem 0 0;
-  padding-left: 1.25rem;
-}
-
-.philosophy-motto {
-  margin: 0 0 0.5rem;
-  font-family: var(--serif);
-  font-size: 1.25rem;
-  color: var(--blue);
-}
-
-/* ===== リンク ===== */
-.links {
-  list-style: none;
+/* ----- 実績の数字 ----- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
   margin: 0;
   padding: 0;
+  list-style: none;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.25rem 0.5rem;
+  border-top: 3px solid var(--blue);
+  text-align: center;
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.stat-value {
+  color: var(--blue);
+  font-family: var(--serif);
+  line-height: 1.2;
+}
+
+.stat-number {
+  font-size: 2.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;  /* 数え上げ中に幅が揺れないように */
+}
+
+.stat-unit {
+  margin-left: 0.15em;
+  font-size: 1rem;
+}
+
+.stat-note {
+  font-size: 0.75rem;
+}
+
+/* ----- リンク ----- */
+.links {
   display: grid;
   gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .link {
@@ -194,20 +278,15 @@ main {
   border-radius: 0.5rem;
   background: var(--gray);
   color: var(--blue);
-  text-decoration: none;
   font-weight: 600;
   line-height: 1.5;
+  text-decoration: none;
 }
 
 .link:hover .link-text,
 .link:focus-visible .link-text {
   text-decoration: underline;
   text-underline-offset: 0.2em;
-}
-
-.link:focus-visible {
-  outline: 3px solid var(--pink);
-  outline-offset: 3px;
 }
 
 .link-icon {
@@ -224,17 +303,46 @@ main {
   font-weight: 400;
 }
 
-/* ===== フッター ===== */
-.footer {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 0 1.5rem 2.5rem;
-  text-align: center;
-  font-size: 0.85rem;
+/* ----- 指導哲学 ----- */
+.philosophy-motto {
+  margin: 0 0 0.5rem;
+  font-family: var(--serif);
+  font-size: 1.5rem;  /* .motto と同じ理由で 24px 以上 */
+  color: var(--blue);
 }
 
-/* フッターの上にシルバーの細い線 */
-.footer-line {
+/* ----- 経歴・実績 ----- */
+.subheading {
+  margin: 2rem 0 0.25rem;
+  font-size: 1.05rem;
+  color: var(--blue);
+}
+
+.period {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.facts {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}
+
+/* =========================================================
+   フッター
+   ========================================================= */
+.footer {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 0 var(--side-pad) 2.5rem;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* フッターの上のシルバーの細い線 */
+.footer::before {
+  content: "";
+  display: block;
   height: 2px;
   margin-bottom: 1.5rem;
   background: var(--silver);
@@ -244,7 +352,117 @@ main {
   margin: 0;
 }
 
-/* ===== 小さい画面 ===== */
+.footer-top {
+  margin-bottom: 1rem;
+}
+
+/* =========================================================
+   ページの先頭へ
+   JS がなければ:フッターの普通のリンク(↑ページの先頭へ)
+   JS があれば :右下に浮かぶサッカーボールのボタン
+   ========================================================= */
+.to-top {
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.to-top-arrow {
+  margin-right: 0.3em;
+}
+
+.to-top-ball {
+  display: none;
+}
+
+.js .footer-top {
+  margin: 0;
+}
+
+.js .to-top {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border: 2px solid var(--blue);
+  border-radius: 50%;
+  background: var(--gray);
+  text-decoration: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s, visibility 0.2s;
+}
+
+.js .to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.js .to-top-arrow {
+  display: none;
+}
+
+.js .to-top-ball {
+  display: block;
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+/* ボタンのときは文字を隠す(読み上げでは「ページの先頭へ」と読まれる) */
+.js .to-top-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 一番下までスクロールしたとき、ボタンがフッターの文字に重ならないように */
+.js .footer {
+  padding-bottom: 5.5rem;
+}
+
+/* 押したときに一度だけ、ボールが蹴り上がる */
+.js .to-top.is-kicked .to-top-ball {
+  animation: kick 0.5s ease-out;
+}
+
+@keyframes kick {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  40% {
+    transform: translateY(-0.6rem) rotate(-120deg);
+  }
+  100% {
+    transform: translateY(0) rotate(-240deg);
+  }
+}
+
+/* =========================================================
+   キーボード操作の目印(ピンクの枠)
+   ========================================================= */
+.link:focus-visible,
+.to-top:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 3px;
+}
+
+/* =========================================================
+   画面の幅による調整
+   ========================================================= */
+@media (min-width: 40rem) {
+  .stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
 @media (max-width: 30rem) {
   .name {
     font-size: 2rem;
@@ -255,7 +473,10 @@ main {
   }
 }
 
-/* 動きは使っていないが、今後足すときのために */
+/* =========================================================
+   動きを減らす設定のとき:アニメーション・なめらかなスクロールを止める
+   (数字の数え上げとボールの動きは JS 側でも止めている)
+   ========================================================= */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

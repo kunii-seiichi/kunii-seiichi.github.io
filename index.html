@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>国井精一 | KUNII SEIICHI</title>
@@ -24,17 +24,19 @@
   <link rel="icon" href="images/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
 </head>
 <body>
-  <header class="hero">
+  <header class="hero" id="top">
     <div class="hero-inner">
-      <img class="profile" src="images/profile.webp" width="480" height="480" alt="国井精一の写真">
+      <div class="profile-wrap">
+        <img class="profile" src="images/profile.webp" width="480" height="480" alt="国井精一の写真">
+      </div>
       <h1 class="name">国井精一<span class="name-en">KUNII SEIICHI</span></h1>
       <p class="title">東北福祉大学男女サッカー部 総監督<br>聖和学園女子サッカー部 創設者</p>
       <p class="motto"><span class="accent">Football</span> is Elegant</p>
     </div>
   </header>
-  <div class="hero-line" aria-hidden="true"></div>
 
   <main>
     <section class="section intro" aria-labelledby="intro-heading">
@@ -43,31 +45,55 @@
       <p class="intro-text">インテリジェンスとしなやかな技術を兼ね備えた「美しく勝つサッカー」。聖和学園女子サッカー部を創部から率いて全国優勝4回、日本代表を延べ23名輩出(年代別を含む)。東北福祉大学男女サッカー部総監督として、その理論を未来の監督・コーチへ届けます。</p>
     </section>
 
+    <section class="section" aria-labelledby="stats-heading">
+      <h2 id="stats-heading" class="heading">実績</h2>
+      <!-- 数字は最終の値を書いておく(JS が動かなくても読める)。js/main.js が 0 から数え上げる。読み上げは visually-hidden の文で、数え上げ中の数字は読ませない -->
+      <ul class="stats">
+        <li class="stat">
+          <span class="stat-label">全国大会優勝</span>
+          <span class="stat-value" aria-hidden="true"><span class="stat-number" data-count="4">4</span><span class="stat-unit">回</span></span><span class="visually-hidden">4回</span>
+        </li>
+        <li class="stat">
+          <span class="stat-label">日本代表選手を輩出</span>
+          <span class="stat-value" aria-hidden="true"><span class="stat-number" data-count="23">23</span><span class="stat-unit">名</span></span><span class="visually-hidden">23名</span>
+          <span class="stat-note">延べ・年代別を含む</span>
+        </li>
+        <li class="stat">
+          <span class="stat-label">高校女子選手権</span>
+          <span class="stat-value" aria-hidden="true"><span class="stat-number" data-count="33">33</span><span class="stat-unit">回出場</span></span><span class="visually-hidden">33回出場</span>
+        </li>
+        <li class="stat">
+          <span class="stat-label">サッカー歴</span>
+          <span class="stat-value" aria-hidden="true"><span class="stat-number" data-count="65">65</span><span class="stat-unit">年</span></span><span class="visually-hidden">65年</span>
+        </li>
+      </ul>
+    </section>
+
     <section class="section" aria-labelledby="links-heading">
       <h2 id="links-heading" class="heading">リンク</h2>
       <ul class="links">
         <li>
           <a class="link" href="https://www.youtube.com/@kuniiseiichi" target="_blank" rel="noopener noreferrer">
             <img class="link-icon" src="images/icons/youtube.svg" width="28" height="28" alt="">
-            <span class="link-text"><span class="link-dest">YouTube</span><span class="link-sep">|</span><span class="link-note">指導経験から生まれたトレーニング理論</span></span>
+            <span class="link-text">YouTube<span class="link-sep">|</span><span class="link-note">指導経験から生まれたトレーニング理論</span></span>
           </a>
         </li>
         <li>
           <a class="link" href="https://ja.wikipedia.org/wiki/%E5%9B%BD%E4%BA%95%E7%B2%BE%E4%B8%80" target="_blank" rel="noopener noreferrer">
             <img class="link-icon" src="images/icons/wikipedia.svg" width="28" height="28" alt="">
-            <span class="link-text"><span class="link-dest">Wikipedia</span><span class="link-sep">|</span><span class="link-note">経歴・実績</span></span>
+            <span class="link-text">Wikipedia<span class="link-sep">|</span><span class="link-note">経歴・実績</span></span>
           </a>
         </li>
         <li>
           <a class="link" href="https://highschool.seiwa.ac.jp/campuslife/club/soccer_w/" target="_blank" rel="noopener noreferrer">
             <img class="link-icon" src="images/icons/school.svg" width="28" height="28" alt="">
-            <span class="link-text"><span class="link-dest">聖和学園女子サッカー部(公式サイト)</span></span>
+            <span class="link-text">聖和学園女子サッカー部(公式サイト)</span>
           </a>
         </li>
         <li>
           <a class="link" href="https://www.facebook.com/fc.seiwa" target="_blank" rel="noopener noreferrer">
             <img class="link-icon" src="images/icons/facebook.svg" width="28" height="28" alt="">
-            <span class="link-text"><span class="link-dest">聖和学園女子サッカー部(Facebook)</span></span>
+            <span class="link-text">聖和学園女子サッカー部(Facebook)</span>
           </a>
         </li>
       </ul>
@@ -115,7 +141,7 @@
   </main>
 
   <footer class="footer">
-    <div class="footer-line" aria-hidden="true"></div>
+    <p class="footer-top"><a class="to-top" href="#top"><img class="to-top-ball" src="images/icons/ball.svg" width="28" height="28" alt=""><span class="to-top-arrow" aria-hidden="true">↑</span><span class="to-top-text">ページの先頭へ</span></a></p>
     <p><small>© 国井精一ブランドプロジェクトチーム</small></p>
   </footer>
 </body>
