@@ -6,7 +6,7 @@
 # - 毎週月曜 9:00(日本時間)に自動で実行する。Actions タブの「Run workflow」で手動でも実行できる
 # - リンク切れ(404・410・つながらない)があると失敗になり、GitHub からメールで知らせが届く
 # - それ以外の応答(403 など)は警告だけ出す(SNS は自動の確認を断ることがあるため)
-# - Facebook はページが消えても 200 を返すので、ページの中身(og:url があるか)で確かめる
+# - Facebook は、GitHub のサーバーから開くとログインが必要なため確かめられない。確かめずに、理由を添えて「不明」と表示する
 #
 # 安全のための決まり
 # - 外部の Action(uses:)は使わない。curl と grep だけで確認する
@@ -47,15 +47,13 @@ jobs:
               http://*|javascript:*|data:*) echo "::error::https 以外のリンク: $u"; fail=1; continue ;;
               *) url="${base}${u#./}" ;;
             esac
+            # Facebook は、GitHub のサーバーから開くとログインが必要なため確かめられない(ページが消えても 200 を返す)。
+            # そのため確かめずに「不明」とする(失敗にも警告にもしないので、メールは届かない)
+            if [[ "$url" == https://www.facebook.com/* || "$url" == https://facebook.com/* ]]; then
+              echo "不明 $url(理由:Facebook はログインが必要なため、自動で確かめられません。ブラウザで開いて確認してください)"; continue
+            fi
             code=$(curl -sS -o /dev/null -L --max-time 30 --retry 2 \
               -A "Mozilla/5.0 (compatible; link-check)" -w '%{http_code}' "$url" 2>/dev/null) || code=000
-            # Facebook は、ページが消えても 200 を返す。存在するページには og:url があるので、それで見分ける
-            if [ "${code:0:1}" = "2" ] && [[ "$url" == https://www.facebook.com/* ]]; then
-              if ! curl -sSL --max-time 30 --retry 2 -A "Mozilla/5.0 (compatible; link-check)" "$url" 2>/dev/null \
-                | grep -q 'property="og:url"'; then
-                echo "::error::リンク切れの可能性 (Facebook のページが見つからない): $url"; fail=1; continue
-              fi
-            fi
             case "$code" in
               2??) echo "OK   $code $url" ;;
               404|410|000) echo "::error::リンク切れ ($code): $url"; fail=1 ;;
