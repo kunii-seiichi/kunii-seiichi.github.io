@@ -20,6 +20,8 @@
 │   ├── apple-touch-icon.png  # スマホのホーム画面のアイコン(180x180)
 │   ├── pitch-circle.svg      # ヘッダーのセンターサークルの飾り
 │   └── icons/                # 各リンクのアイコンと、先頭へ戻るボールのアイコン(SVG)
+├── .github/workflows/
+│   └── link-check.yml   # リンク切れの定期チェック(毎週月曜)
 ├── .gitignore
 └── README.md
 ```
@@ -106,6 +108,18 @@ python3 -m http.server 8000
 ### 公開後
 - [ ] https://kunii-seiichi.github.io/ に変更が反映されている(push から数分かかる)
 - [ ] SNS で URL を共有したとき、OGP 画像とタイトルが出る
+
+## リンク切れの定期チェック
+
+`.github/workflows/link-check.yml` が、毎週月曜 9:00(日本時間)に公開中のページを開き、ページ内のリンク・画像・CSS・JS・OGP の URL が開けるかを確かめます。
+
+- リンク切れ(404・410・つながらない)があると失敗になり、GitHub からメールで知らせが届きます
+- 403 などは、SNS が自動の確認を断っていることがあるので、警告だけにしています
+- 手動で実行するとき:リポジトリの Actions タブ →「リンク切れの確認」→「Run workflow」
+- 結果を見るとき:Actions タブで実行の一覧を開き、`::error::` や `::warning::` の行を見ます
+- Facebook は、ページが消えても正常の応答(200)を返します。そのため、Facebook のリンクだけはページの中身を見て、ページの情報(`og:url`)がなければリンク切れとして知らせます
+- リポジトリに 60 日間変更がないと、GitHub が定期実行を自動で止めます。止まったら Actions タブから再び有効にしてください
+- 安全のため、外部の Action(`uses:`)は使わず、権限もすべて外しています(`permissions: {}`)
 
 ## 公開の設定(初回のみ・リポジトリのオーナーが行う)
 Settings → Pages → Build and deployment → Source を「Deploy from a branch」にし、Branch を `main` / `/ (root)` にして保存する。

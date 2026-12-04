@@ -1,0 +1,69 @@
+# リンク切れの定期チェック
+#
+# 公開中のページ(https://kunii-seiichi.github.io/)を開き、
+# ページ内のリンク・画像・CSS・JS・OGP の URL が開けるかを確かめる。
+#
+# - 毎週月曜 9:00(日本時間)に自動で実行する。Actions タブの「Run workflow」で手動でも実行できる
+# - リンク切れ(404・410・つながらない)があると失敗になり、GitHub からメールで知らせが届く
+# - それ以外の応答(403 など)は警告だけ出す(SNS は自動の確認を断ることがあるため)
+# - Facebook はページが消えても 200 を返すので、ページの中身(og:url があるか)で確かめる
+#
+# 安全のための決まり
+# - 外部の Action(uses:)は使わない。curl と grep だけで確認する
+# - リポジトリの中身は読まないので、権限はすべて外す(permissions: {})
+name: リンク切れの確認
+
+on:
+  schedule:
+    - cron: "0 0 * * 1"  # 毎週月曜 0:00(UTC)= 9:00(日本時間)
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check-links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 公開中のページのリンクを確認する
+        shell: bash
+        run: |
+          set -u
+          base="https://kunii-seiichi.github.io/"
+          page=$(curl -fsSL --max-time 30 "$base") || { echo "::error::公開中のページを開けません: $base"; exit 1; }
+
+          # href / src と、OGP などの content="https://..." に書かれた URL を取り出す(# で始まるページ内リンクは除く)
+          urls=$(printf '%s\n' "$page" \
+            | grep -oE '(href|src)="[^"#][^"]*"|content="https://[^"]*"' \
+            | sed -E 's/^[a-z]+="//; s/"$//' \
+            | sort -u)
+
+          fail=0
+          while IFS= read -r u; do
+            [ -z "$u" ] && continue
+            case "$u" in
+              https://*) url="$u" ;;
+              mailto:*) echo "SKIP mailto $u"; continue ;;
+              http://*|javascript:*|data:*) echo "::error::https 以外のリンク: $u"; fail=1; continue ;;
+              *) url="${base}${u#./}" ;;
+            esac
+            code=$(curl -sS -o /dev/null -L --max-time 30 --retry 2 \
+              -A "Mozilla/5.0 (compatible; link-check)" -w '%{http_code}' "$url" 2>/dev/null) || code=000
+            # Facebook は、ページが消えても 200 を返す。存在するページには og:url があるので、それで見分ける
+            if [ "${code:0:1}" = "2" ] && [[ "$url" == https://www.facebook.com/* ]]; then
+              if ! curl -sSL --max-time 30 --retry 2 -A "Mozilla/5.0 (compatible; link-check)" "$url" 2>/dev/null \
+                | grep -q 'property="og:url"'; then
+                echo "::error::リンク切れの可能性 (Facebook のページが見つからない): $url"; fail=1; continue
+              fi
+            fi
+            case "$code" in
+              2??) echo "OK   $code $url" ;;
+              404|410|000) echo "::error::リンク切れ ($code): $url"; fail=1 ;;
+              *) echo "::warning::確認が必要 ($code): $url" ;;
+            esac
+          done <<< "$urls"
+
+          if [ "$fail" -ne 0 ]; then
+            echo "リンク切れが見つかりました。上の ::error:: の行を確認してください。"
+          fi
+          exit "$fail"
