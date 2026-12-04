@@ -63,7 +63,6 @@
 - 外部のスクリプトや埋め込み(アクセス解析、SNS の埋め込み、外部フォントなど)は追加しない。`index.html` の Content-Security-Policy で読み込みを止めている
 - `style=` や `onclick=` などを HTML に直接書かない(CSS は `css/`、JS は `js/` に書く)
 - 写真は位置情報などのメタデータを消してから置く
-- 選手が写る写真や選手の名前は、本人と保護者の同意を取ってから載せる
 - パスワードや API キー、個人の住所・電話番号はコミットしない
 
 ### 手元で表示を確認する
@@ -103,7 +102,6 @@ python3 -m http.server 8000
   magick identify -format '%[EXIF:*]' images/profile.webp
   ```
 - [ ] OGP 画像は 1200x630・300KB 以下、それ以外の画像は 1 枚 200KB 以下
-- [ ] 選手が写る写真や選手の名前は、本人と保護者の同意を取ってある
 
 ### 公開後
 - [ ] https://kunii-seiichi.github.io/ に変更が反映されている(push から数分かかる)
