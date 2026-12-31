@@ -20,6 +20,9 @@
 │   ├── apple-touch-icon.png  # スマホのホーム画面のアイコン(180x180)
 │   ├── pitch-circle.svg      # ヘッダーのセンターサークルの飾り
 │   └── icons/                # 各リンクのアイコンと、先頭へ戻るボールのアイコン(SVG)
+├── llms.txt          # AI 向けの案内(プロフィールと各リンクの説明)
+├── robots.txt        # クローラーへの読み込み許可とサイトマップの場所
+├── sitemap.xml       # 公開ページの一覧
 ├── .github/workflows/
 │   └── link-check.yml   # リンク切れの定期チェック(毎週月曜)
 ├── .gitignore
@@ -108,6 +111,16 @@ python3 -m http.server 8000
 ### 公開後
 - [ ] https://kunii-seiichi.github.io/ に変更が反映されている(push から数分かかる)
 - [ ] SNS で URL を共有したとき、OGP 画像とタイトルが出る
+
+## AI 対応(構造化データ・llms.txt)
+
+ChatGPT や Google の AI モードなどが「国井精一」を正しく理解し、各リンクを本人の情報として結び付けられるようにしています。
+
+- **構造化データ**:`index.html` の `<head>` にある `application/ld+json` に、人物情報(名前・肩書・所属チーム)と、本人のリンク(`sameAs`)を書いています。リンクを追加・変更したときは、ここも同じように直してください
+- **llms.txt**:AI 向けの案内です。プロフィールと各リンクの説明を Markdown で書いています。リンクを追加・変更したときは、ここにも1行足してください
+- **robots.txt・sitemap.xml**:すべてのクローラーにサイト全体の読み込みを許可し、ページの一覧の場所を伝えています。ページを更新したら `sitemap.xml` の `lastmod` を更新日にします
+- YouTube は本人のチャンネルなので、リンクに `rel="me"` を付けています
+- 構造化データは内容を表示する JS ではないため、Content-Security-Policy の対象外で、そのまま読まれます。書いたあとは [リッチリザルト テスト](https://search.google.com/test/rich-results) で URL を確かめると安心です
 
 ## リンク切れの定期チェック
 

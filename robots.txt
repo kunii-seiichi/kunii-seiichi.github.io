@@ -1,0 +1,6 @@
+# 検索エンジンと AI の検索・回答サービスに、ページを読んでもらうための設定です。
+# すべてのクローラーに、サイト全体の読み込みを許可しています。
+User-agent: *
+Allow: /
+
+Sitemap: https://kunii-seiichi.github.io/sitemap.xml
